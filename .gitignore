@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+build/
+dist/
+*.egg-info/
+uv.lock
+.DS_Store
+# Claude Code 向けのローカルのルール（公開しない）
+CLAUDE.md
+.claude/
