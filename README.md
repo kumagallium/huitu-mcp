@@ -68,7 +68,7 @@ Not checked: other MCP Apps hosts, desktop builds, and calling the tools from a 
 uv run --extra dev pytest -q
 ```
 
-huitu is pinned to a commit of its repository in `pyproject.toml`. To pick up a newer huitu, change the commit
+huitu is pinned to an exact PyPI release in `pyproject.toml`. To pick up a newer huitu, change the version
 and run the tests.
 
 ## Credits and license
