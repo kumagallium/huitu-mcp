@@ -191,3 +191,10 @@ def test_huitu_only_receives_arrays(monkeypatch):
     assert isinstance(eis[0], tuple) and all(isinstance(a, np.ndarray) for a in eis[0])
     for _, kw in seen:
         assert kw.get("save") is None
+
+
+def test_server_reports_its_own_version():
+    # initialize で SDK の版ではなく huitu-mcp の版を名乗る
+    from huitu_mcp import __version__
+
+    assert server.mcp._mcp_server.version == __version__

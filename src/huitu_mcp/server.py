@@ -23,6 +23,8 @@ matplotlib.use("Agg")  # 画面の無い場所で描く
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from mcp.server.fastmcp import FastMCP  # noqa: E402
+
+from huitu_mcp import __version__  # noqa: E402
 from mcp.types import CallToolResult, ImageContent, TextContent  # noqa: E402
 
 PANEL_URI = "ui://huitu-mcp/figure.html"
@@ -52,6 +54,8 @@ mcp = FastMCP(
         "Each tool returns a PNG image built in memory."
     ),
 )
+# FastMCP は版を受け取らないので、initialize で SDK の版ではなく自分の版を名乗るよう入れておく
+mcp._mcp_server.version = __version__
 
 
 @mcp.resource(PANEL_URI, mime_type=PANEL_MIME)
