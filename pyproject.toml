@@ -13,8 +13,8 @@ authors = [{ name = "kumagallium" }]
 keywords = ["mcp", "mcp-apps", "matplotlib", "materials-science", "rietveld", "eis"]
 dependencies = [
     "mcp>=1.30,<2",
-    # 描画は huitu に任せる。PyPI の同名パッケージと取り違えないよう、元のリポジトリのコミットに固定する
-    "huitu @ git+https://github.com/yinliang420/Scientific_Illustration@f90bbe47201a6d29a7d5a3331947b3fbd5d77e4d",
+    # 描画は huitu に任せる。作者が Trusted Publishing で PyPI に出した版に固定する
+    "huitu==0.6.4",
 ]
 
 [project.optional-dependencies]
@@ -25,9 +25,6 @@ huitu-mcp = "huitu_mcp.server:main"
 
 [project.urls]
 "Upstream plotting library" = "https://github.com/yinliang420/Scientific_Illustration"
-
-[tool.hatch.metadata]
-allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/huitu_mcp"]
