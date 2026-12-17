@@ -1,0 +1,95 @@
+name: Publish
+
+# v0.1.0 のようなタグを push すると、PyPI に出してから公式 MCP Registry に載せる。
+# どちらも鍵を持たない（PyPI は Trusted Publishing、Registry は GitHub の OIDC）。
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      # タグ・pyproject・__version__・server.json の版がそろっていないと出さない
+      - name: Check versions match the tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          want="${TAG#v}"
+          py=$(uv run --no-project python -c 'import tomllib;print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
+          init=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/huitu_mcp/__init__.py)
+          sj=$(jq -r .version server.json)
+          sp=$(jq -r '.packages[0].version' server.json)
+          echo "tag=$want pyproject=$py __init__=$init server.json=$sj package=$sp"
+          [ "$py" = "$want" ] && [ "$init" = "$want" ] && [ "$sj" = "$want" ] && [ "$sp" = "$want" ]
+
+      - run: uv run --python 3.12 --extra dev pytest -q
+      - run: uv build
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: dist
+          path: dist/
+
+  pypi:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  registry:
+    needs: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.34
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+
+      # Registry は PyPI の README にある mcp-name を見て持ち主を確かめるので、PyPI に出るまで待つ
+      - name: Wait for the release on PyPI
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "https://pypi.org/pypi/huitu-mcp/${TAG#v}/json" >/dev/null; then exit 0; fi
+            sleep 10
+          done
+          echo "PyPI に ${TAG#v} が見えません" >&2
+          exit 1
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      # mcp-publisher は署名を確かめてから使う
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish

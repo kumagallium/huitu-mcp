@@ -1,5 +1,7 @@
 # huitu-mcp
 
+<!-- mcp-name: io.github.kumagallium/huitu-mcp -->
+
 An unofficial [MCP](https://modelcontextprotocol.io/) server that draws materials-science figures with
 [huitu](https://github.com/yinliang420/Scientific_Illustration) and shows them in hosts that support
 [MCP Apps](https://github.com/modelcontextprotocol/ext-apps).
@@ -7,7 +9,7 @@ An unofficial [MCP](https://modelcontextprotocol.io/) server that draws material
 You pass numeric columns. The server returns a PNG figure and a small panel that displays it.
 All plotting is done by huitu. This project only wraps it. It is not affiliated with the huitu authors.
 
-![A Rietveld refinement figure kept as a block in a Graphium note, drawn from the columns of the table above it](docs/graphium-note-block.png)
+![A Rietveld refinement figure kept as a block in a Graphium note, drawn from the columns of the table above it](https://raw.githubusercontent.com/kumagallium/huitu-mcp/main/docs/graphium-note-block.png)
 
 ## Tools
 
@@ -26,11 +28,16 @@ anywhere. (matplotlib keeps its own font cache in your home directory.)
 You need [uv](https://docs.astral.sh/uv/). Python 3.10 or later is fetched by uv if you do not have it.
 
 ```bash
-uvx --from git+https://github.com/kumagallium/huitu-mcp huitu-mcp
+uvx huitu-mcp
 ```
 
 The first start downloads huitu and its dependencies (matplotlib, numpy, pandas, scipy and others), so it can
 take a minute.
+
+
+The package is on [PyPI](https://pypi.org/project/huitu-mcp/) and listed in the official
+[MCP Registry](https://registry.modelcontextprotocol.io/) as `io.github.kumagallium/huitu-mcp`. Hosts that search
+the registry can install it from there.
 
 As an MCP server entry:
 
@@ -39,7 +46,7 @@ As an MCP server entry:
   "mcpServers": {
     "huitu": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/kumagallium/huitu-mcp", "huitu-mcp"]
+      "args": ["huitu-mcp"]
     }
   }
 }
@@ -74,4 +81,4 @@ and run the tests.
 ## Credits and license
 
 Figures are drawn by [huitu](https://github.com/yinliang420/Scientific_Illustration) (MIT), by the huitu authors.
-This wrapper is MIT licensed. See [LICENSE](LICENSE).
+This wrapper is MIT licensed. See [LICENSE](https://github.com/kumagallium/huitu-mcp/blob/main/LICENSE).

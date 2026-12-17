@@ -11,6 +11,12 @@ license = { text = "MIT" }
 requires-python = ">=3.10"
 authors = [{ name = "kumagallium" }]
 keywords = ["mcp", "mcp-apps", "matplotlib", "materials-science", "rietveld", "eis"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Visualization",
+]
 dependencies = [
     "mcp>=1.30,<2",
     # 描画は huitu に任せる。作者が Trusted Publishing で PyPI に出した版に固定する
@@ -24,6 +30,8 @@ dev = ["pytest>=8"]
 huitu-mcp = "huitu_mcp.server:main"
 
 [project.urls]
+Source = "https://github.com/kumagallium/huitu-mcp"
+Issues = "https://github.com/kumagallium/huitu-mcp/issues"
 "Upstream plotting library" = "https://github.com/yinliang420/Scientific_Illustration"
 
 [tool.hatch.build.targets.wheel]
