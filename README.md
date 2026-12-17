@@ -85,8 +85,12 @@ data matches your file.
 uv run --extra dev pytest -q
 ```
 
-huitu is pinned to an exact PyPI release in `pyproject.toml`. To pick up a newer huitu, change the version
-and run the tests.
+huitu is pinned to an exact PyPI release in `pyproject.toml`. Dependabot opens a pull request when a new
+huitu is released, and the tests run on it.
+
+To release: set the same version in `pyproject.toml`, `src/huitu_mcp/__init__.py` and both places in
+`server.json`, merge, then push a `v<version>` tag. The publish workflow checks that the versions match, runs
+the tests, publishes to PyPI and then updates the MCP Registry entry.
 
 ## Credits and license
 

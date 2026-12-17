@@ -1,0 +1,23 @@
+# 本家 huitu の新しい版が出たら、固定している版を上げる PR を自動で作る。
+# PR では Test ワークフローが 6 つのスタイルで描けるかを確かめる。マージと公開（タグ）は人が決める。
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    allow:
+      - dependency-name: "huitu"
+    commit-message:
+      prefix: "deps"
+    labels: []
+
+  # 公開のワークフローで SHA に固定したアクションも、月に 1 回まとめて上げる
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      actions:
+        patterns: ["*"]
+    labels: []
