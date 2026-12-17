@@ -9,7 +9,12 @@ An unofficial [MCP](https://modelcontextprotocol.io/) server that draws material
 You pass numeric columns. The server returns a PNG figure and a small panel that displays it.
 All plotting is done by huitu. This project only wraps it. It is not affiliated with the huitu authors.
 
-![A Rietveld refinement figure kept as a block in a Graphium note, drawn from the columns of the table above it](https://raw.githubusercontent.com/kumagallium/huitu-mcp/main/docs/graphium-note-block.png)
+It works in any host that supports MCP Apps. Hosts it has been checked in are listed under
+[Where it was checked](#where-it-was-checked).
+
+| Claude Desktop (chat) | Graphium (a note) |
+|---|---|
+| ![The rietveld_plot panel shown in a Claude Desktop chat, drawn from made-up example data](https://raw.githubusercontent.com/kumagallium/huitu-mcp/main/docs/claude-desktop-panel.png) | ![A Rietveld refinement figure kept as a block in a Graphium note, drawn from the columns of the table above it](https://raw.githubusercontent.com/kumagallium/huitu-mcp/main/docs/graphium-note-block.png) |
 
 ## Tools
 
@@ -52,14 +57,19 @@ As an MCP server entry:
 }
 ```
 
-## What was checked
+## Where it was checked
 
-- With [Graphium](https://github.com/kumagallium/Graphium) (development build, in a browser): registered the
-  server in settings, filled the tool's inputs from the columns of a table in a note, drew the figure, saved the
-  note, and reopened it. The figure stayed as a block and the tool was not called again on reopen.
-- The test suite draws both figures in all six style presets, on macOS and without LaTeX installed.
+| Host | Version | What was checked |
+|---|---|---|
+| Claude Desktop (macOS) | 19.9903.1, huitu-mcp 0.1.0 from PyPI | Added the server entry above, asked in a chat to draw made-up example data with `rietveld_plot`. The figure was shown in the tool's panel. |
+| [Graphium](https://github.com/kumagallium/Graphium) | development build, in a browser | Registered the server in settings, filled the tool's inputs from the columns of a table in a note, drew the figure, saved the note, and reopened it. The figure stayed as a block and the tool was not called again on reopen. Graphium also finds the server by searching "huitu" in its MCP Registry search. |
 
-Not checked: other MCP Apps hosts, desktop builds, and calling the tools from a chat model.
+The test suite draws both figures in all six style presets, on macOS and without LaTeX installed.
+
+Not checked: other MCP Apps hosts (including ChatGPT) and Windows.
+
+When a chat model fills the columns, it copies the numbers into the tool call itself. Check that the plotted
+data matches your file.
 
 ## Limits
 
