@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "huitu-mcp"
-version = "0.2.0"
+version = "0.2.1"
 description = "Unofficial MCP server that draws materials-science figures with huitu and shows them in MCP Apps hosts."
 readme = "README.md"
 license = { text = "MIT" }
