@@ -603,6 +603,9 @@ def operando_echem(
     e = column("echem", echem)
     if e.size != z.shape[0]:
         raise ValueError(f"echem must have {z.shape[0]} values (one per row of data) but has {e.size}")
+    # 大きい順の y でも行と目盛りが食い違わないよう並べ替え、電気化学の列も同じ順にする
+    z, xs, ys, rows, _ = core.ascending_grid(z, xs, ys)
+    e = e[rows]
     cm = core.palette(cmap)
     xl = optional_text("xlabel", xlabel)
     yl = text("ylabel", ylabel)
@@ -708,6 +711,12 @@ def operando_diffmap(
         reference = ref
     else:
         reference = _int_in("reference_index", reference_index, 0, z.shape[0] - 1)
+    # 大きい順の x・y でも行・列と目盛りが食い違わないよう並べ替え、参照もそれに合わせる
+    z, xs, ys, rows, cols = core.ascending_grid(z, xs, ys)
+    if reference_spectrum:
+        reference = reference[cols]
+    else:
+        reference = int(np.flatnonzero(rows == reference)[0])
     cm = core.palette(cmap)
     xl, yl = optional_text("xlabel", xlabel), optional_text("ylabel", ylabel)
     cl = text("cbar_label", cbar_label)

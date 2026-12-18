@@ -7,6 +7,7 @@ from typing import Literal
 import numpy as np
 
 from huitu_mcp.core import (
+    ascending_grid,
     Kind,
     Plan,
     Series,
@@ -445,6 +446,8 @@ def operando(
         raise ValueError(f"x must have {n} values (one per column of data), got {xs.size}")
     if ys is not None and ys.size != m:
         raise ValueError(f"y must have {m} values (one per row of data), got {ys.size}")
+    # y・x が大きい順でも、行・列と目盛りが食い違わないよう小さい順に並べ替える
+    z, xs, ys, _, _ = ascending_grid(z, xs, ys)
     xl = optional_text("xlabel", xlabel)
     yl = optional_text("ylabel", ylabel)
     cl = optional_text("cbar_label", cbar_label)

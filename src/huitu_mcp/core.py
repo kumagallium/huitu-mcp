@@ -119,6 +119,24 @@ def matrix(name: str, rows: list[list[float]]) -> np.ndarray:
     return arr
 
 
+def ascending_grid(
+    z: np.ndarray, xs: Optional[np.ndarray], ys: Optional[np.ndarray]
+) -> tuple[np.ndarray, Optional[np.ndarray], Optional[np.ndarray], np.ndarray, np.ndarray]:
+    """表（行 = y、列 = x）を、x と y が小さい順になるよう並べ替える。
+
+    huitu の operando 系（imshow で描くもの）は、軸の範囲を [最小, 最大] にとり、表の 1 行目を
+    y の最小に置く。y が大きい順（例: 0, -0.3, -0.6 V）だと、行と目盛りが食い違った図になる。
+    ここで並べ替えてから渡す。返す row_order・col_order は、行・列にそろえた別の列
+    （電気化学の列・参照スペクトルなど）を同じ順に並べるのに使う。
+    """
+    row_order = np.argsort(ys, kind="stable") if ys is not None else np.arange(z.shape[0])
+    col_order = np.argsort(xs, kind="stable") if xs is not None else np.arange(z.shape[1])
+    z = z[np.ix_(row_order, col_order)]
+    xs = xs[col_order] if xs is not None else None
+    ys = ys[row_order] if ys is not None else None
+    return z, xs, ys, row_order, col_order
+
+
 def labels(name: str, values: list[str], count: Optional[int] = None) -> Optional[list[str]]:
     """ラベルの一覧。空なら None。count を渡すと、その数とそろっているかを確かめる。"""
     if not values:
