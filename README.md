@@ -131,9 +131,15 @@ As an MCP server entry:
 | Claude Desktop (macOS) | 19.9903.1, huitu-mcp 0.1.0 from PyPI | Added the server entry above, asked in a chat to draw made-up example data with `rietveld_plot`. The figure was shown in the tool's panel. |
 | [Graphium](https://github.com/kumagallium/Graphium) | development build, in a browser | Registered the server in settings, filled the tool's inputs from the columns of a table in a note, drew the figure, saved the note, and reopened it. The figure stayed as a block and the tool was not called again on reopen. Graphium also finds the server by searching "huitu" in its MCP Registry search. |
 
-The hosts above were checked with `rietveld_plot` only. The other tools and `multi_panel_figure` were added in
-0.2.0 and are checked by the test suite, which draws every tool in the `default` and `nature` presets and in a
-multi-panel figure, on macOS and without LaTeX installed. They have not been tried in a host yet.
+The rows above were checked with `rietveld_plot`. On 2026-12-18, huitu-mcp 0.2.0 from PyPI was also tried in a
+Graphium development build in a browser: Graphium found it by searching "huitu", connected and listed 46 tools,
+drew `raman_plot` from the columns of a table in a note, and drew a `multi_panel_figure` with `raman_plot`,
+`line_plot`, `operando_map_plot` and `bar_plot` panels. Both figures stayed after reloading the note, and the
+tools were not called again. That run showed `operando_map_plot` drawing rows against the wrong ticks when `y`
+was given in descending order; 0.2.1 fixes this.
+
+The other tools are checked by the test suite, which draws every tool in the `default` and `nature` presets and
+in a multi-panel figure, on macOS and without LaTeX installed. They have not been tried in a host.
 
 Not checked: other MCP Apps hosts (including ChatGPT) and Windows.
 
