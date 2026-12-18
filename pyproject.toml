@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "huitu-mcp"
-version = "0.1.1"
+version = "0.2.0"
 description = "Unofficial MCP server that draws materials-science figures with huitu and shows them in MCP Apps hosts."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
 authors = [{ name = "kumagallium" }]
-keywords = ["mcp", "mcp-apps", "matplotlib", "materials-science", "rietveld", "eis"]
+keywords = ["mcp", "mcp-apps", "matplotlib", "materials-science", "xrd", "xps", "raman", "rietveld", "eis", "electrochemistry"]
 classifiers = [
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
@@ -20,7 +20,8 @@ classifiers = [
 dependencies = [
     "mcp>=1.30,<2",
     # 描画は huitu に任せる。作者が Trusted Publishing で PyPI に出した版に固定する
-    "huitu==0.6.4",
+    # crystal は結晶構造の図（crystal_structure_plot）に使う ASE を入れる
+    "huitu[crystal]==0.6.4",
 ]
 
 [project.optional-dependencies]
