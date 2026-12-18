@@ -92,6 +92,11 @@ This example uses made-up data and is drawn by `scripts/multi_panel_example.py` 
 what huitu does as it is: `xps_plot` always labels the x axis "Binding energy (eV)", and fitted components are
 filled down to zero.
 
+The same tool in a Graphium note, under the table its values came from (made-up data; the panels were passed
+to the tool as JSON):
+
+![A Graphium note with a table of made-up Raman spectra at five potentials and, under it, a multi_panel_figure block: stacked spectra, an operando map, peak heights against potential, and a difference map from 0 V](https://raw.githubusercontent.com/kumagallium/huitu-mcp/main/docs/graphium-multi-panel.png)
+
 Microscope images, reference stick patterns and shaded bands are not part of huitu's plot functions, so they
 cannot be drawn here.
 
