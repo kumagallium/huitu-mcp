@@ -18,15 +18,82 @@ It works in any host that supports MCP Apps. Hosts it has been checked in are li
 
 ## Tools
 
-| Tool | Draws | Columns |
-|---|---|---|
-| `rietveld_plot` | Observed points, calculated line, optional background and Bragg ticks, difference curve in a lower panel | `two_theta`, `observed`, `calculated` (required), `background`, `bragg_positions` (optional) |
-| `nyquist_plot` | Z′ against −Z″ with equal axis scaling | `z_real`, `minus_z_imag` (required) |
+There is one tool for each plot function that huitu 0.6.4 exports, plus `multi_panel_figure`, which arranges
+several of them in one figure with panel letters. Each tool's arguments follow the huitu function it wraps:
+numeric columns instead of files or DataFrames, and huitu's own defaults. The description of each tool lists
+its columns. Extra matplotlib styling that huitu only passes through (`**kwargs`, and per-line colors such as
+`rietveld_plot`'s `obs_color`) is not exposed.
 
-Both tools take `journal`, one of huitu's style presets: `default`, `nature`, `science`, `acs`, `rsc`, `elsevier`.
+Every tool takes `journal`, one of huitu's style presets: `default`, `nature`, `science`, `acs`, `rsc`,
+`elsevier`. All tools are declared read-only. The figure is built in memory and returned; the server does not
+save it. The one file it writes is for `crystal_structure_plot`: the CIF text goes to a temporary directory so
+ASE can read it, and is deleted after drawing. (matplotlib keeps its own font cache in your home directory.)
 
-Both tools are declared read-only. The figure is built in memory and returned; the server does not save it
-anywhere. (matplotlib keeps its own font cache in your home directory.)
+| Tool | huitu function | Draws | Panel in `multi_panel_figure` |
+|---|---|---|---|
+| `xrd_plot` | `plot_xrd` | XRD pattern, stacked patterns, hkl labels | yes |
+| `rietveld_plot` | `plot_rietveld` | Rietveld refinement with difference curve | no (own two-panel layout) |
+| `xps_plot` | `plot_xps` | XPS spectrum with background and fitted components | yes |
+| `raman_plot` | `plot_raman` | Raman spectra, stacked | yes |
+| `ftir_plot` | `plot_ftir` | FTIR spectra | yes |
+| `uvvis_plot` | `plot_uvvis` | UV-Vis absorbance or Tauc plot | yes |
+| `pl_plot` | `plot_pl` | Photoluminescence spectra | yes |
+| `thermal_plot` | `plot_thermal` | TGA, DSC, or both | yes |
+| `bet_plot` | `plot_bet` | BET isotherm and linear BET plot | no (own two-panel layout) |
+| `operando_map_plot` | `plot_operando` | Operando evolution map | yes |
+| `nyquist_plot` | `plot_eis` | Nyquist plot, one or more spectra | yes |
+| `bode_plot` | `plot_bode` | Bode plot | yes |
+| `cv_plot` | `plot_cv` | Cyclic voltammograms | yes |
+| `gcd_plot` | `plot_gcd` | Galvanostatic charge-discharge curves | yes |
+| `cycle_plot` | `plot_cycle` | Capacity and coulombic efficiency against cycle | yes |
+| `tafel_plot` | `plot_tafel` | Tafel plot with linear fit | yes |
+| `dqdv_plot` | `plot_dqdv` | Differential capacity (dQ/dV) | yes |
+| `band_structure_plot` | `plot_band` | Band structure | yes |
+| `dos_plot` | `plot_dos` | Density of states with projections | yes |
+| `cohp_plot` | `plot_cohp` | COHP, optional ICOHP | yes |
+| `pourbaix_plot` | `plot_pourbaix` | Pourbaix diagram from regions | yes |
+| `phase_diagram_plot` | `plot_phase_diagram` | Phase diagram from regions | yes |
+| `crystal_structure_plot` | `plot_crystal_ase` | Crystal structure from CIF text, three views (ASE) | no (own three-panel layout) |
+| `bar_plot` | `plot_bar` | Grouped or stacked bars | yes |
+| `scatter_plot` | `plot_scatter` | Scatter with error bars and linear fit | yes |
+| `line_plot` | `plot_line` | Lines, optional right axis | yes |
+| `heatmap_plot` | `plot_heatmap` | Heatmap or contour | yes |
+| `box_violin_plot` | `plot_box_violin` | Box or violin plot | yes |
+| `radar_plot` | `plot_radar` | Radar chart | no (polar axis) |
+| `density_plot` | `plot_density` | 2-D density (KDE, hexbin) | yes, except with `marginal` |
+| `shap_plot` | `plot_shap` | SHAP-style beeswarm, bar or dependence plot | yes |
+| `ridgeline_plot` | `plot_ridgeline` | Ridgeline of distributions | yes |
+| `dumbbell_plot` | `plot_dumbbell` | Dumbbell chart | yes |
+| `slope_plot` | `plot_slope` | Slope chart | yes |
+| `bump_plot` | `plot_bump` | Bump (rank) chart | yes |
+| `parallel_coordinates_plot` | `plot_parallel` | Parallel coordinates | yes |
+| `waffle_plot` | `plot_waffle` | Waffle chart | yes |
+| `streamgraph_plot` | `plot_streamgraph` | Streamgraph | yes |
+| `connected_scatter_plot` | `plot_connected_scatter` | Trajectory with direction arrows | yes |
+| `operando_waterfall_plot` | `plot_operando_waterfall` | Operando spectra, staggered | yes |
+| `operando_contour_plot` | `plot_operando_contour` | Operando contour map | yes |
+| `operando_diffmap_plot` | `plot_operando_diffmap` | Operando difference map | yes |
+| `operando_peak_evolution_plot` | `plot_operando_peak_evolution` | Fitted peak parameters against a perturbation | yes |
+| `operando_echem_plot` | `plot_operando_xrd_echem` | Operando map beside an electrochemistry profile | no (own two-panel layout) |
+| `operando_surface_plot` | `plot_operando_3d_surface` | Operando 3-D surface | no (3-D axes) |
+
+Not wrapped: `plot_crystal_vesta`, because it starts the external VESTA program named by an environment
+variable. `crystal_structure_plot` draws the same structure through ASE. The test suite fails if a new huitu
+release adds a plot function that is neither wrapped nor listed here.
+
+### Multi-panel figures
+
+`multi_panel_figure` takes a list of panels. Each panel names a tool and the arguments you would pass to it.
+The whole figure uses one style. Panel letters can be `a`, `(a)`, `A` or none.
+
+![Four panels drawn with multi_panel_figure from made-up data: stacked XRD patterns with hkl labels, an XPS Cu 2p spectrum with fitted components, an XPS spectrum with three components, and Raman spectra stacked by potential](https://raw.githubusercontent.com/kumagallium/huitu-mcp/main/docs/multi-panel-example.png)
+
+This example uses made-up data and is drawn by `scripts/multi_panel_example.py` through the MCP call. It shows
+what huitu does as it is: `xps_plot` always labels the x axis "Binding energy (eV)", and fitted components are
+filled down to zero.
+
+Microscope images, reference stick patterns and shaded bands are not part of huitu's plot functions, so they
+cannot be drawn here.
 
 ## Run
 
@@ -64,7 +131,9 @@ As an MCP server entry:
 | Claude Desktop (macOS) | 19.9903.1, huitu-mcp 0.1.0 from PyPI | Added the server entry above, asked in a chat to draw made-up example data with `rietveld_plot`. The figure was shown in the tool's panel. |
 | [Graphium](https://github.com/kumagallium/Graphium) | development build, in a browser | Registered the server in settings, filled the tool's inputs from the columns of a table in a note, drew the figure, saved the note, and reopened it. The figure stayed as a block and the tool was not called again on reopen. Graphium also finds the server by searching "huitu" in its MCP Registry search. |
 
-The test suite draws both figures in all six style presets, on macOS and without LaTeX installed.
+The hosts above were checked with `rietveld_plot` only. The other tools and `multi_panel_figure` were added in
+0.2.0 and are checked by the test suite, which draws every tool in the `default` and `nature` presets and in a
+multi-panel figure, on macOS and without LaTeX installed. They have not been tried in a host yet.
 
 Not checked: other MCP Apps hosts (including ChatGPT) and Windows.
 
@@ -73,8 +142,9 @@ data matches your file.
 
 ## Limits
 
-- A column can hold up to 20,000 values. Thin out longer columns before passing them.
-- `nyquist_plot` expects −Z″. If your file holds raw Z″, flip its sign first.
+- A column can hold up to 20,000 values, a 2-D table up to 400,000 cells, and a figure up to 40 overlaid series and 12 panels. Thin out larger data before passing it.
+- `nyquist_plot` expects −Z″ by default. If your file holds raw Z″, set `negate_imag` to true.
+- With 46 tools, the tool list is large (about 96,000 characters of descriptions). Some hosts load it on demand instead of all at once.
 - The figure is a PNG at 200 dpi. There is no vector output yet.
 - The panel only displays the returned image. It has no controls.
 - Hosts without MCP Apps support still receive the PNG as a normal image result.

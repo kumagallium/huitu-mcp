@@ -28,16 +28,44 @@ def _png(result) -> bytes:
     return base64.b64decode(images[0].data)
 
 
+def test_every_huitu_plot_function_is_wrapped_or_listed_as_not_wrapped():
+    """huitu の描画関数は、道具にするか、理由つきで NOT_WRAPPED に載せるかのどちらか。
+    Dependabot が huitu を上げて関数が増えたら、ここで落ちて知らせる。"""
+    import huitu
+
+    plot_functions = {n for n in huitu.__all__ if n.startswith("plot_")}
+    wrapped = {k.huitu for k in server._KINDS.values()}
+    assert not (wrapped & set(server.NOT_WRAPPED))
+    assert plot_functions - wrapped - set(server.NOT_WRAPPED) == set()
+    assert wrapped <= plot_functions
+
+
 def test_tools_declare_panel_and_read_only():
     tools = asyncio.run(server.mcp.list_tools())
-    assert {t.name for t in tools} == {"rietveld_plot", "nyquist_plot"}
+    names = {t.name for t in tools}
+    # 既存の利用者が保存している道具の名前は残す
+    assert {"rietveld_plot", "nyquist_plot", "multi_panel_figure"} <= names
+    assert names == set(server._KINDS) | {"multi_panel_figure"}
     for t in tools:
         assert t.meta == {"ui": {"resourceUri": server.PANEL_URI}}
         assert t.annotations.readOnlyHint is True
-        # 列は配列で受ける（anyOf にすると、ホストの入力欄が JSON を書く欄になる）
+        assert t.title and t.description
+        # 和型（anyOf）にすると、ホストの入力欄が JSON を書く欄になる
         for name, prop in t.inputSchema["properties"].items():
-            if name != "journal":
-                assert prop["type"] == "array", name
+            assert "anyOf" not in prop and "oneOf" not in prop, (t.name, name)
+
+
+def test_existing_tools_keep_their_inputs():
+    """0.1 で保存されたノートの引数が、そのまま通ること。"""
+    tools = {t.name: t for t in asyncio.run(server.mcp.list_tools())}
+    rv = tools["rietveld_plot"].inputSchema
+    assert set(rv["required"]) == {"two_theta", "observed", "calculated"}
+    assert {"background", "bragg_positions", "journal"} <= set(rv["properties"])
+    ny = tools["nyquist_plot"].inputSchema
+    assert set(ny["required"]) == {"z_real", "minus_z_imag"}
+    for t in (rv, ny):
+        for name in t["required"]:
+            assert t["properties"][name]["type"] == "array"
 
 
 def test_panel_resource_is_mcp_app_html():
